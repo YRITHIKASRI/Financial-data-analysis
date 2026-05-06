@@ -4,30 +4,24 @@ import matplotlib.pyplot as plt
 import yfinance as yf
 from pykalman import KalmanFilter
 
-# ----------------------------
-# FETCH FINANCIAL DATA
-# ----------------------------
+
 stock = "AAPL"   # Change to "RELIANCE.NS", "TCS.NS" for Indian stocks
 data = yf.download(stock, start="2020-01-01", end="2024-01-01")
 
-# Check if data is loaded
+
 if data.empty:
     raise ValueError("No data fetched. Check stock symbol or internet connection.")
 
 print("Dataset Loaded Successfully\n")
 print(data.head())
 
-# ----------------------------
-# PREPROCESS DATA
-# ----------------------------
+
 data = data.dropna()
 
-# Use closing price
+
 prices = data['Close'].values
 
-# ----------------------------
-# APPLY KALMAN FILTER
-# ----------------------------
+
 kf = KalmanFilter(
     transition_matrices=[1],
     observation_matrices=[1],
@@ -39,12 +33,10 @@ kf = KalmanFilter(
 
 state_means, _ = kf.filter(prices)
 
-# Add Kalman Filter results
+
 data['Kalman_Filter'] = state_means.flatten()
 
-# ----------------------------
-# GENERATE BUY/SELL SIGNALS
-# ----------------------------
+
 data['Signal'] = 0
 
 data.loc[data.index[1:], 'Signal'] = np.where(
@@ -53,9 +45,7 @@ data.loc[data.index[1:], 'Signal'] = np.where(
     -1
 )
 
-# ----------------------------
-# PLOT PRICE vs KALMAN FILTER
-# ----------------------------
+
 plt.figure(figsize=(12, 6))
 plt.plot(data['Close'], label="Actual Price", alpha=0.6)
 plt.plot(data['Kalman_Filter'], label="Kalman Filter")
@@ -65,9 +55,7 @@ plt.legend()
 plt.grid()
 plt.show()
 
-# ----------------------------
-# SIGNAL VISUALIZATION
-# ----------------------------
+
 plt.figure(figsize=(12, 6))
 plt.plot(data['Close'], label='Price')
 
@@ -82,9 +70,7 @@ plt.legend()
 plt.grid()
 plt.show()
 
-# ----------------------------
-# PERFORMANCE METRICS
-# ----------------------------
+
 data['Returns'] = data['Close'].pct_change()
 data['Strategy_Returns'] = data['Returns'] * data['Signal'].shift(1)
 
